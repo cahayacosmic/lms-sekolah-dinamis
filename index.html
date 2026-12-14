@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Pembelajaran Siswa — LMS Dinamis</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- HEADER SEKOLAH DINAMIS -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand-box">
+        <img id="hdrLogoKiri" class="brand-logo hidden" alt="Logo Sekolah">
+        <div>
+          <h1 id="hdrNamaSekolah" class="brand-title">Memuat Portal Pembelajaran...</h1>
+          <p id="hdrSubSekolah" class="brand-sub">Sinkronisasi data sekolah & semester aktif</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="hdrSemesterBadge" class="pill-badge"><i class="fas fa-calendar-alt"></i> Semester Aktif</span>
+        <button id="btnOpenApiSetup" class="btn btn-ghost-light btn-sm" title="Konfigurasi Endpoint Backend">
+          <i class="fas fa-plug"></i> API
+        </button>
+        <a href="admin.html" class="btn btn-ghost-light btn-sm">
+          <i class="fas fa-chalkboard-teacher"></i> Portal Guru / Admin
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 18px; padding-bottom: 48px;">
+    <!-- IDENTITAS SISWA & PILIHAN MATA PELAJARAN (TANPA KETIK MANUAL) -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-user-graduate" style="color:var(--primary)"></i> Identitas Peserta Didik & Mata Pelajaran</h2>
+        <div id="studentSessionBadge" class="hidden">
+          <span class="badge badge-success"><i class="fas fa-check-circle"></i> Sesi Terverifikasi</span>
+          <button id="btnStudentLogout" class="btn btn-outline btn-sm" style="margin-left:6px">Ganti Siswa</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="form-group">
+          <label class="form-label" for="selMapel">1. Mata Pelajaran</label>
+          <select id="selMapel" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="selKelas">2. Kelas (Rombel)</label>
+          <select id="selKelas" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="selSiswa">3. Nama Lengkap Siswa</label>
+          <select id="selSiswa" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inpPinSiswa">4. PIN Siswa / NIS</label>
+          <div class="flex-gap">
+            <input type="password" id="inpPinSiswa" class="form-control" placeholder="Masukkan PIN/NIS">
+            <button id="btnVerifySiswa" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Masuk</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="studentMetaStrip" class="flex-between mt-2" style="background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+        <span class="text-muted" id="lblInfoMapel">Pilih mata pelajaran untuk melihat guru pengampu & KKTP.</span>
+        <span class="text-muted" id="lblInfoSiswa">Belum ada siswa dipilih.</span>
+      </div>
+    </section>
+
+    <!-- NAVIGASI MENU DINAMIS (DARI SHEET Menu_Config) -->
+    <nav id="dynamicNavBar" class="nav-bar"></nav>
+
+    <!-- AREA KONTEN MODUL DINAMIS -->
+    <section id="view-tab-tugas" class="portal-view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-clipboard-list" style="color:var(--primary)"></i> Daftar Tugas, Ulangan & Praktikum</h3>
+          <div class="flex-gap">
+            <input type="text" id="inpDirectPinTugas" class="form-control" style="width:180px" placeholder="Punya PIN Tugas khusus?">
+            <button id="btnOpenDirectPin" class="btn btn-outline btn-sm"><i class="fas fa-key"></i> Buka PIN</button>
+          </div>
+        </div>
+        <div id="tasksListContainer" class="grid-2">
+          <p class="text-muted">Memuat daftar tugas...</p>
+        </div>
+      </div>
+
+      <!-- LEMBAR PENGERJAAN TUGAS / UJIAN -->
+      <div id="taskWorkspaceCard" class="card hidden">
+        <div class="card-header">
+          <div>
+            <span id="wsTaskBadge" class="badge badge-info">UH</span>
+            <h3 id="wsTaskTitle" class="card-title mt-2">Judul Tugas</h3>
+            <p id="wsTaskDesc" class="text-muted" style="margin:4px 0 0"></p>
+          </div>
+          <div class="flex-gap">
+            <button id="btnSaveDraft" class="btn btn-outline btn-sm"><i class="fas fa-save"></i> Simpan Draft</button>
+            <button id="btnCloseWorkspace" class="btn btn-outline btn-sm"><i class="fas fa-times"></i> Tutup</button>
+          </div>
+        </div>
+
+        <div id="wsResourceLinks" class="flex-gap mb-2"></div>
+
+        <!-- PANEL SIMULATOR PRAKTIKUM TERHUBUNG (JIKA TUGAS MEMILIKI Tautan_Lab_ID) -->
+        <div id="wsEmbeddedLabBox" class="hidden" style="margin:14px 0;padding:14px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:10px">
+          <div class="flex-between mb-2">
+            <strong><i class="fas fa-flask" style="color:var(--accent)"></i> <span id="wsLabTitle">Simulator Praktikum</span></strong>
+            <span id="wsLabScoreBadge" class="badge badge-warning">Belum ada skor simulasi dikirim</span>
+          </div>
+          <p id="wsLabMisi" class="text-muted mb-2"></p>
+          <iframe id="wsLabFrame" class="lab-iframe-box" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+        </div>
+
+        <!-- KONTAINER BUTIR SOAL -->
+        <div id="wsSoalContainer"></div>
+
+        <!-- UNGGAH BERKAS LAMPIRAN -->
+        <div id="wsUploadSection" style="margin-top:16px;padding:14px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc">
+          <label class="form-label"><i class="fas fa-paperclip"></i> Unggah Berkas Hasil / Laporan / File Simulasi</label>
+          <p id="wsUploadHint" class="text-muted" style="margin:0 0 8px"></p>
+          <input type="file" id="wsFileInput" class="form-control">
+          <div id="wsUploadedList" class="mt-2"></div>
+        </div>
+
+        <div class="flex-between mt-3">
+          <span id="wsDraftStatus" class="text-muted"></span>
+          <button id="btnSubmitAssignment" class="btn btn-primary">
+            <i class="fas fa-paper-plane"></i> Kumpulkan Jawaban Final
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB MATERI AJAR -->
+    <section id="view-tab-materi" class="portal-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-book-open" style="color:var(--primary)"></i> Modul & Materi Pembelajaran</h3>
+        </div>
+        <div id="materiListContainer" class="grid-2"></div>
+      </div>
+      <div id="materiReaderCard" class="card hidden">
+        <div class="card-header">
+          <h3 id="readerTitle" class="card-title">Judul Materi</h3>
+          <button id="btnCloseReader" class="btn btn-outline btn-sm">Tutup Materi</button>
+        </div>
+        <div id="readerContent"></div>
+      </div>
+    </section>
+
+    <!-- TAB LAB VIRTUAL MANDIRI -->
+    <section id="view-tab-lab" class="portal-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-flask" style="color:var(--accent)"></i> Laboratorium Simulasi Praktikum Virtual</h3>
+        </div>
+        <div id="labListContainer" class="grid-2"></div>
+      </div>
+      <div id="labRoomCard" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h3 id="labRoomTitle" class="card-title">Simulasi</h3>
+            <p id="labRoomMisi" class="text-muted" style="margin:4px 0 0"></p>
+          </div>
+          <div class="flex-gap">
+            <span id="labRoomLiveScore" class="badge badge-info">Siap Simulasi</span>
+            <button id="btnCloseLabRoom" class="btn btn-outline btn-sm">Tutup Lab</button>
+          </div>
+        </div>
+        <iframe id="labRoomIframe" class="lab-iframe-box" style="height:520px" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+      </div>
+    </section>
+
+    <!-- TAB RAPOR & PENGESAHAN NILAI -->
+    <section id="view-tab-rapor" class="portal-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-award" style="color:var(--primary)"></i> Capaian Hasil Belajar & Lembar Pengesahan</h3>
+          <button id="btnRefreshRapor" class="btn btn-outline btn-sm"><i class="fas fa-sync"></i> Muat Ulang Nilai</button>
+        </div>
+        <div id="raporSummaryArea">
+          <p class="text-muted">Pilih Kelas, Nama Siswa, dan masukkan PIN lalu klik tombol <b>Muat Ulang Nilai</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB EDIT PROFIL MANDIRI SISWA -->
+    <section id="view-tab-profil" class="portal-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-user-cog" style="color:var(--primary)"></i> Edit Informasi Pribadi Siswa (Self-Service)</h3>
+          <button id="btnLoadMyProfile" class="btn btn-outline btn-sm"><i class="fas fa-sync"></i> Muat Biodata Saya</button>
+        </div>
+        <div id="profilFormContainer">
+          <p class="text-muted">Pilih Kelas dan Nama Anda pada panel atas, masukkan PIN Siswa/NIS, lalu klik <b>Muat Biodata Saya</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB CUSTOM IFRAME / INFO DARI DYNAMIC MENU BUILDER -->
+    <section id="view-custom-module" class="portal-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 id="customModuleTitle" class="card-title">Modul Kustom</h3>
+        </div>
+        <div id="customModuleBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL KONFIGURASI URL APPS SCRIPT -->
+  <div id="modalApiConfig" class="modal-backdrop">
+    <div class="modal-card" style="max-width:520px">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-plug"></i> Hubungkan Backend Google Apps Script</h3>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('modalApiConfig').classList.remove('open')">Tutup</button>
+      </div>
+      <p class="text-muted">Tempel URL Web App deployment dari Google Apps Script Anda (berakhiran <code>/exec</code>).</p>
+      <div class="form-group">
+        <label class="form-label">URL Web App Google Apps Script</label>
+        <input type="url" id="inpGasEndpoint" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <button id="btnSaveGasEndpoint" class="btn btn-primary" style="width:100%">Simpan & Muat Ulang Portal</button>
+    </div>
+  </div>
+
+  <!-- MODAL HASIL KOREKSI -->
+  <div id="modalSubmitResult" class="modal-backdrop">
+    <div class="modal-card" style="max-width:540px">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-check-circle" style="color:var(--success)"></i> Hasil Pengumpulan & Evaluasi</h3>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('modalSubmitResult').classList.remove('open')">Tutup</button>
+      </div>
+      <div id="submitResultBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

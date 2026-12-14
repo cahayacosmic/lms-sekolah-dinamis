@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Guru & Super Admin — LMS Dinamis</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand-box">
+        <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-size:1.3rem">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">Dashboard Pendidik & Super Admin</h1>
+          <p id="admHeaderSub" class="brand-sub">Manajemen Multi-Guru, Semester, Virtual Lab Studio & Penilaian AI</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnAdmApiSetup" class="btn btn-ghost-light btn-sm"><i class="fas fa-plug"></i> API</button>
+        <a href="index.html" class="btn btn-ghost-light btn-sm"><i class="fas fa-external-link-alt"></i> Portal Siswa</a>
+        <button id="btnAdmLogout" class="btn btn-danger btn-sm hidden"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 20px; padding-bottom: 54px;">
+    <!-- LAYAR LOGIN GURU / SUPER ADMIN -->
+    <section id="admLoginSection" class="card" style="max-width:440px;margin:36px auto">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-user-lock" style="color:var(--primary)"></i> Login Pendidik / Admin</h2>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username / NIP</label>
+        <input type="text" id="admLoginUser" class="form-control" placeholder="Contoh: admin">
+      </div>
+      <div class="form-group">
+        <label class="form-label">PIN Akses</label>
+        <input type="password" id="admLoginPin" class="form-control" placeholder="Masukkan PIN akses">
+      </div>
+      <button id="btnAdmLoginSubmit" class="btn btn-primary" style="width:100%">
+        <i class="fas fa-sign-in-alt"></i> Masuk ke Dashboard
+      </button>
+    </section>
+
+    <!-- WORKSPACE UTAMA ADMIN / GURU -->
+    <div id="admWorkspace" class="hidden">
+      <!-- CONTEXT SWITCHER BAR: SEMESTER & MATA PELAJARAN -->
+      <section class="card">
+        <div class="grid-3">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Semester Aktif / Arsip</label>
+            <select id="admSelSemester" class="form-control"></select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Filter Mata Pelajaran</label>
+            <select id="admSelMapel" class="form-control"></select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Identitas Login</label>
+            <div id="admUserBadge" style="padding:8px 12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:0.86rem"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU DINAMIS GURU / ADMIN -->
+      <nav id="admNavBar" class="nav-bar"></nav>
+
+      <!-- 1. TAB TUGAS, BANK SOAL & KLONING SEMESTER -->
+      <section id="adm-view-adm-tugas" class="adm-view">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-layer-group" style="color:var(--primary)"></i> Manajemen Tugas, Ulangan & Praktikum</h3>
+            <div class="flex-gap">
+              <button id="btnOpenCloneModal" class="btn btn-outline btn-sm"><i class="fas fa-copy"></i> Kloning dari Semester Lain</button>
+              <button id="btnNewTaskModal" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Buat Tugas / Ujian</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>PIN</th><th>Judul Kegiatan</th><th>Kategori</th><th>Jadwal Selesai</th><th>Mode Praktik</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="admTasksTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TAB MATERI AJAR -->
+      <section id="adm-view-adm-materi" class="adm-view hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-book" style="color:var(--primary)"></i> Manajemen Materi Pembelajaran</h3>
+            <button id="btnNewMateriModal" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tambah Materi</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Urutan</th><th>BAB</th><th>Judul Materi</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="admMateriTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TAB STUDIO LAB VIRTUAL (SPLIT-SCREEN EDITOR + AI GENERATOR) -->
+      <section id="adm-view-adm-lab" class="adm-view hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-code" style="color:var(--accent)"></i> Studio Lab Simulasi Praktikum Virtual</h3>
+            <div class="flex-gap">
+              <button id="btnOpenAiLabModal" class="btn btn-accent btn-sm"><i class="fas fa-wand-magic-sparkles"></i> Buat Simulasi dengan AI</button>
+              <button id="btnResetLabEditor" class="btn btn-outline btn-sm"><i class="fas fa-file-code"></i> Simulasi Baru</button>
+            </div>
+          </div>
+
+          <div class="lab-studio-split">
+            <!-- PANEL KIRI: EDITOR KODE & METADATA -->
+            <div>
+              <input type="hidden" id="labEditId">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Judul Simulasi Lab</label>
+                  <input id="labEditJudul" class="form-control" placeholder="Contoh: Simulasi Routing Statis">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Target Mata Pelajaran</label>
+                  <select id="labEditMapel" class="form-control"></select>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label">Mode Lab</label>
+                  <select id="labEditMode" class="form-control">
+                    <option value="CUSTOM_HTML">Custom HTML/CSS/JS</option>
+                    <option value="EXTERNAL_IFRAME">URL Virtual Lab Eksternal (PhET/Wokwi)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Visibilitas</label>
+                  <select id="labEditVisibilitas" class="form-control">
+                    <option value="PRIVAT_MAPEL">Privat Mapel Sendiri</option>
+                    <option value="PUBLIK_SEKOLAH">Publik Sekolah (Bisa Dikloning Guru Lain)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Skor Maksimal</label>
+                  <input type="number" id="labEditSkorMax" class="form-control" value="100">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Instruksi / Misi Praktikum Siswa</label>
+                <input id="labEditMisi" class="form-control" placeholder="Tuliskan langkah yang harus dilakukan siswa di simulator...">
+              </div>
+              <div class="form-group">
+                <div class="flex-between mb-2">
+                  <label class="form-label" style="margin:0">Kode HTML/CSS/JS atau URL Iframe</label>
+                  <button id="btnInsertLabTemplate" class="btn btn-outline btn-sm">Sisipkan Template SDK</button>
+                </div>
+                <textarea id="labEditSource" class="form-control code-editor" placeholder="<!DOCTYPE html>..."></textarea>
+              </div>
+              <div class="flex-between">
+                <label style="font-size:0.84rem"><input type="checkbox" id="labAddToMenu"> Otomatis tampilkan di Menu Siswa</label>
+                <div class="flex-gap">
+                  <button id="btnPreviewLabStudio" class="btn btn-outline btn-sm"><i class="fas fa-play"></i> Uji Preview</button>
+                  <button id="btnSaveLabStudio" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Simpan Simulasi</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL KANAN: LIVE SANDBOX PREVIEW & MONITOR SDK -->
+            <div>
+              <div class="flex-between mb-2">
+                <strong><i class="fas fa-desktop"></i> Live Sandbox Preview</strong>
+                <span id="studioSdkMonitor" class="badge badge-neutral">Menunggu event LMSLab.submitResult()</span>
+              </div>
+              <iframe id="studioPreviewFrame" class="lab-iframe-box" style="height:490px" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+            </div>
+          </div>
+
+          <h4 class="mt-3">Pustaka Lab Virtual (Milik Sendiri & Publik Sekolah)</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Judul Lab</th><th>Pembuat</th><th>Mapel</th><th>Mode</th><th>Visibilitas</th><th>Aksi</th></tr></thead>
+              <tbody id="admLabsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TAB PENILAIAN & KOREKSI AI -->
+      <section id="adm-view-adm-nilai" class="adm-view hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-robot" style="color:var(--primary)"></i> Penilaian Hibrida & Koreksi Gemini AI</h3>
+            <div class="flex-gap">
+              <select id="filterNilaiStatus" class="form-control" style="width:210px">
+                <option value="ALL">Semua Status Koreksi</option>
+                <option value="MENUNGGU_KOREKSI_AI">Antrean Koreksi AI</option>
+                <option value="MENUNGGU_NILAI_PRAKTIK">Menunggu Nilai File Praktik</option>
+                <option value="MENUNGGU_KOREKSI_MANUAL">Menunggu Koreksi Manual</option>
+                <option value="SUDAH_DIKOREKSI">Sudah Dikoreksi</option>
+              </select>
+              <button id="btnBatchRegradeAI" class="btn btn-accent btn-sm"><i class="fas fa-bolt"></i> Koreksi Ulang Antrean AI</button>
+              <button id="btnLoadSubmissions" class="btn btn-primary btn-sm"><i class="fas fa-sync"></i> Muat Data</button>
+            </div>
+          </div>
+          <div id="batchAiProgressBox" class="hidden" style="padding:12px;background:#fef3c7;border-radius:8px;margin-bottom:12px"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Siswa</th><th>Kelas</th><th>Tugas</th><th>Lampiran</th><th>Status</th><th>Nilai</th><th>Aksi</th></tr></thead>
+              <tbody id="admSubmissionsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. TAB REKAP NILAI & VERIFIKASI PENGESAHAN -->
+      <section id="adm-view-adm-rekap" class="adm-view hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-file-signature" style="color:var(--primary)"></i> Rekap Nilai Akhir & Verifikasi Pengesahan</h3>
+            <div class="flex-gap">
+              <button id="btnTogglePengesahan" class="btn btn-outline btn-sm"><i class="fas fa-toggle-on"></i> Sakelar Pengesahan Siswa</button>
+              <button id="btnRecalcMapel" class="btn btn-outline btn-sm"><i class="fas fa-calculator"></i> Hitung Ulang Nilai</button>
+              <button id="btnExportCsv" class="btn btn-primary btn-sm"><i class="fas fa-file-csv"></i> Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Absen</th><th>Nama Siswa</th><th>Kelas</th><th>Rata UH</th><th>UTS</th><th>UAS Lap</th><th>UAS Prak</th><th>Nilai Akhir</th><th>Predikat</th><th>Pengesahan</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="admRekapTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. TAB MASTER SISWA & KELAS -->
+      <section id="adm-view-adm-siswa" class="adm-view hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-users" style="color:var(--primary)"></i> Master Data Peserta Didik & Kelas</h3>
+            <div class="flex-gap">
+              <button id="btnOpenImportSiswa" class="btn btn-outline btn-sm"><i class="fas fa-file-import"></i> Import Massal CSV</button>
+              <button id="btnNewSiswaModal" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> Tambah Siswa</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Absen</th><th>Kelas</th><th>Nama Lengkap</th><th>NIS / NISN</th><th>Nama Ortu/Wali</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="admSiswaTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. TAB SEMESTER, MAPEL, MENU BUILDER & PENGATURAN SEKOLAH -->
+      <section id="adm-view-adm-master" class="adm-view hidden">
+        <!-- MATA PELAJARAN & RUMUS BOBOT NILAI -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-book-medical" style="color:var(--primary)"></i> Mata Pelajaran & Rumus Bobot Nilai</h3>
+            <button id="btnNewMapelModal" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tambah Mapel</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Kode</th><th>Nama Mata Pelajaran</th><th>Pengampu</th><th>Kelas Diampu</th><th>KKTP</th><th>Rumus Bobot</th><th>Aksi</th></tr></thead>
+              <tbody id="admMapelTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DYNAMIC MENU BUILDER -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-bars" style="color:var(--accent)"></i> Dynamic Menu Builder (Portal Siswa & Guru)</h3>
+            <button id="btnNewMenuModal" class="btn btn-accent btn-sm"><i class="fas fa-plus"></i> Tambah Menu</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Portal</th><th>Cakupan Mapel</th><th>Label Menu</th><th>Tipe Modul</th><th>Target</th><th>Urutan</th><th>Aksi</th></tr></thead>
+              <tbody id="admMenusTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PANEL KHUSUS SUPER ADMIN -->
+        <div id="superAdminOnlyZone" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-calendar-check" style="color:var(--primary)"></i> Manajemen Tahun Ajaran & Semester</h3>
+              <button id="btnNewSemesterModal" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Semester Baru</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ID Semester</th><th>Tahun Ajaran</th><th>Semester</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="admSemesterTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-chalkboard-teacher" style="color:var(--primary)"></i> Manajemen Akun Guru & Hak Akses</h3>
+              <button id="btnNewGuruModal" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> Tambah Guru</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Username</th><th>Nama Lengkap</th><th>NIP</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="admGuruTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-school" style="color:var(--primary)"></i> Identitas Sekolah & Kebijakan Siswa</h3>
+              <button id="btnSaveSchoolSettings" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Simpan Pengaturan</button>
+            </div>
+            <div id="admSchoolSettingsGrid" class="grid-2"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL UNIVERSAL UNTUK FORM CRUD -->
+  <div id="modalUniversal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="modalUniTitle" class="card-title">Form</h3>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('modalUniversal').classList.remove('open')">Tutup</button>
+      </div>
+      <div id="modalUniBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIGURASI API -->
+  <div id="modalAdmApi" class="modal-backdrop">
+    <div class="modal-card" style="max-width:520px">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-plug"></i> URL Backend Google Apps Script</h3>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('modalAdmApi').classList.remove('open')">Tutup</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Endpoint Web App (/exec)</label>
+        <input type="url" id="inpAdmGasUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <button id="btnSaveAdmGasUrl" class="btn btn-primary" style="width:100%">Simpan Endpoint</button>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
